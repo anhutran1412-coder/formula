@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Chè Formula</title>
+<meta name="theme-color" content="#16a34a" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Chè Formula" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<style>
+:root{--bg:#fff7ed;--card:#fff;--text:#1f2937;--muted:#6b7280;--accent:#16a34a;--line:#fde7cf;--shadow:0 10px 30px rgba(31,41,55,.10)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff7ed,#f0fdf4);color:var(--text);min-height:100vh}
+.app{max-width:760px;margin:0 auto;padding:18px 16px 36px}.top{position:sticky;top:0;z-index:5;background:rgba(255,247,237,.92);backdrop-filter:blur(10px);padding:14px 0 10px;border-bottom:1px solid rgba(253,231,207,.75)}
+h1{margin:0;font-size:34px;letter-spacing:-.7px}.subtitle{margin-top:4px;color:var(--muted);font-size:15px}.search{width:100%;margin:14px 0 4px;padding:15px 16px;border:2px solid var(--line);border-radius:18px;font-size:18px;background:white;outline:none}.search:focus{border-color:var(--accent)}
+.grid{display:grid;gap:14px;margin-top:16px}.recipeBtn{width:100%;border:0;background:var(--card);border-radius:24px;padding:22px 18px;text-align:left;box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;font-size:24px;font-weight:800;color:var(--text)}.recipeBtn .emoji{font-size:36px}.recipeBtn .small{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:3px}.recipeBtn:active{transform:scale(.99)}
+.view{display:none}.view.active{display:block}.back{border:0;background:#fff;border-radius:999px;padding:12px 16px;font-size:17px;font-weight:800;box-shadow:var(--shadow);margin:14px 0}.recipeTitle{font-size:34px;font-weight:900;margin:8px 0 4px}.tag{display:inline-block;background:#dcfce7;color:#166534;border-radius:999px;padding:7px 12px;font-weight:800;margin:6px 0 12px}.formula{display:grid;gap:12px;margin-top:8px}.item{background:white;border-radius:22px;padding:18px;box-shadow:var(--shadow);border:1px solid rgba(253,231,207,.8)}.amount{font-size:28px;font-weight:950;line-height:1.1}.name{font-size:20px;font-weight:800;color:var(--muted);margin-top:8px}.empty{padding:24px;text-align:center;color:var(--muted)}
+@media (min-width:650px){.grid{grid-template-columns:1fr 1fr}.formula{grid-template-columns:1fr 1fr}.app{padding-top:24px}}
+@media (max-width:420px){h1{font-size:31px}.recipeBtn{font-size:22px;padding:21px 16px}.amount{font-size:30px}.name{font-size:20px}.item{padding:19px 17px}}
+@media print{.top,.back,.search{display:none}.app{max-width:none}.view{display:block}.grid{display:none}.item{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="home" class="view active">
+    <div class="top">
+      <h1>Chè Formula</h1>
+      <div class="subtitle">Tap a recipe to view the formula</div>
+      <input id="search" class="search" placeholder="Search recipe..." autocomplete="off" />
+    </div>
+    <div id="recipeGrid" class="grid"></div>
+  </div>
+  <div id="detail" class="view">
+    <button class="back" onclick="showHome()">← Back</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+<script>
+const recipes = [
+  {name:'Chè Đặc Biệt', emoji:'🍨', items:[
+    ['1/2 scoop','Đậu đỏ'],['1/2 scoop','Đậu trắng'],['1 muỗng','Đậu xanh'],['1/2 scoop','Dẻo'],['5 cục','Đác'],['5 cục','Mít'],['2/3 scoop','Bánh lọt'],['Quẹt tím','']
+  ]},
+  {name:'Chè 3 Màu', emoji:'🌈', items:[
+    ['1 scoop','Đậu đỏ'],['1 scoop','Đậu trắng'],['1 muỗng','Đậu xanh'],['1 scoop','Bánh lọt']
+  ]},
+  {name:'Chè Bơ', emoji:'🥑', items:[
+    ['1 scoop','Bơ xay'],['1 scoop hơi vung','Bơ cục'],['1','Bơ pudding'],['1 scoop','Dẻo'],['1 scoop','Rau câu xanh'],['1 muỗng nhỏ','Cà phê'],['1 muỗng','Đậu xanh']
+  ]},
+  {name:'Dừa Dầm', emoji:'🥥', items:[
+    ['1 scoop','Bánh đa'],['1 scoop','Dẻo'],['5 cục','Thạch dừa'],['1 scoop','Đác']
+  ]}
+];
+const grid=document.getElementById('recipeGrid'), search=document.getElementById('search');
+function renderHome(filter=''){
+  const q=filter.trim().toLowerCase();
+  const list=recipes.filter(r=>r.name.toLowerCase().includes(q));
+  grid.innerHTML=list.length?list.map((r,i)=>`<button class="recipeBtn" onclick="showRecipe('${r.name.replace(/'/g,"\\'")}')"><span class="emoji">${r.emoji}</span><span>${r.name}<span class="small">${r.items.length} ingredients</span></span></button>`).join(''):`<div class="empty">No recipe found</div>`;
+}
+function showRecipe(name){
+  const r=recipes.find(x=>x.name===name); if(!r) return;
+  document.getElementById('home').classList.remove('active'); document.getElementById('detail').classList.add('active'); window.scrollTo(0,0);
+  document.getElementById('detailBody').innerHTML=`<div class="recipeTitle">${r.emoji} ${r.name}</div><div class="tag">Formula</div><div class="formula">${r.items.map(([amt,n])=>`<div class="item"><div class="amount">${amt}</div>${n?`<div class="name">${n}</div>`:''}</div>`).join('')}</div>`;
+}
+function showHome(){document.getElementById('detail').classList.remove('active');document.getElementById('home').classList.add('active');window.scrollTo(0,0)}
+search.addEventListener('input',e=>renderHome(e.target.value));
+renderHome();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
+</script>
+</body>
+</html>
